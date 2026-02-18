@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кликер – Пепе</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #1a1e2b;
+        }
+
+        .game-container {
+            width: 1300px;
+            max-width: 95vw;
+            height: 800px;
+            max-height: 90vh;
+            display: flex;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Левая часть */
+        .left-area {
+            flex: 3;
+            background: linear-gradient(145deg, #2b5a4a, #1d3e2f);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 30px 20px;
+            box-shadow: inset 0 0 0 2000px rgba(0, 0, 0, 0.3);
+        }
+
+        .stats-panel {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid gold;
+            border-radius: 60px;
+            padding: 18px 35px;
+            color: white;
+            display: flex;
+            gap: 50px;
+            font-weight: bold;
+            font-size: 1.8rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat span:first-child {
+            font-size: 2.2rem;
+        }
+
+        /* Персонаж - ПЕПЕЕЕЕ */
+        .character {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            width: 280px;
+            height: 280px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.1s ease;
+            border: 4px solid gold;
+            box-shadow: 0 0 40px gold, 0 10px 30px black;
+            margin: 20px 0;
+            font-size: 180px;
+        }
+
+        .character:active {
+            transform: scale(0.92);
+        }
+
+        /* Правая часть - магазин */
+        .shop-area {
+            flex: 1.4;
+            background: #1a2a33;
+            border-left: 3px solid gold;
+            padding: 25px 15px;
+            color: white;
+            overflow-y: auto;
+        }
+
+        .shop-title {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 25px;
+            color: gold;
+            font-weight: 800;
+            text-shadow: 0 0 10px orange;
+        }
+
+        .upgrade-card {
+            background: #26323f;
+            border-radius: 28px;
+            padding: 15px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border: 1px solid #4a5f73;
+            box-shadow: 0 6px 0 #0f151c;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .upgrade-card:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #0f151c;
+        }
+
+        .upgrade-card.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .upgrade-icon {
+            width: 60px;
+            height: 60px;
+            background: #1d2a36;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.2rem;
+            border: 2px solid gold;
+        }
+
+        .upgrade-info {
+            flex: 1;
+        }
+
+        .upgrade-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: gold;
+        }
+.upgrade-desc {
+            font-size: 0.8rem;
+            color: #aab9ca;
+            margin: 5px 0;
+        }
+
+        .upgrade-price {
+            font-weight: bold;
+            color: #ffd966;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 1.1rem;
+        }
+
+        .footer-note {
+            margin-top: 20px;
+            text-align: center;
+            color: #7f8fa3;
+            border-top: 1px dashed #3a4b5e;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <!-- Левая часть -->
+    <div class="left-area">
+        <div class="stats-panel">
+            <div class="stat">
+                <span>🪙</span>
+                <span id="coinDisplay">0</span>
+            </div>
+            <div class="stat">
+                <span>⚡</span>
+                <span id="incomeDisplay">0</span>
+            </div>
+        </div>
+
+        <!-- ПЕПЕ (в виде эмозди ток получилось) -->
+        <div class="character" id="clickableCharacter">
+            🐸
+        </div>
+
+        <div style="color: white; font-size: 1.2rem;">⚡ ЖМИ НА ПЕПЕ ⚡</div>
+    </div>
+
+    <!-- Правая часть - магазин -->
+    <div class="shop-area">
+        <div class="shop-title">⚡ МАГАЗИН ⚡</div>
+        <div id="upgradesList"></div>
+        <div class="footer-note">Нажми на карточку для покупки</div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Начальные значения
+        let coins = 100; // стартовые монеты для теста
+        let clickPower = 1;
+        let incomePerSecond = 0;
+
+        // Улучшения
+        const upgrades = [
+            { id: 'click1', name: 'Усилитель пальца', desc: '+1 за клик', basePrice: 15, type: 'click', power: 1, icon: '👆' },
+            { id: 'click2', name: 'Энергетик', desc: '+3 за клик', basePrice: 70, type: 'click', power: 3, icon: '⚡' },
+            { id: 'click3', name: 'Серебряный молот', desc: '+8 за клик', basePrice: 250, type: 'click', power: 8, icon: '🔨' },
+            { id: 'click4', name: 'Ядерный бэмс', desc: '+20 за клик', basePrice: 950, type: 'click', power: 20, icon: '💥' },
+            { id: 'passive1', name: 'Майнер настоящий', desc: '+1/сек', basePrice: 30, type: 'passive', power: 1, icon: '⛏️' },
+            { id: 'passive2', name: 'Завод Алабуга', desc: '+5/сек', basePrice: 150, type: 'passive', power: 5, icon: '🏭' },
+            { id: 'passive3', name: 'Спутник', desc: '+12/сек', basePrice: 500, type: 'passive', power: 12, icon: '🛰️' },
+            { id: 'passive4', name: 'Чат джбт', desc: '+25/сек', basePrice: 1200, type: 'passive', power: 25, icon: '🧠' }
+        ];
+
+        // Счетчик покупок
+        let upgradeCounts = {};
+        upgrades.forEach(u => upgradeCounts[u.id] = 0);
+
+        // Получить текущую цену
+        function getCurrentPrice(upgrade) {
+            let count = upgradeCounts[upgrade.id] || 0;
+            return Math.floor(upgrade.basePrice * Math.pow(1.4, count));
+        }
+
+        // Обновить интерфейс
+        function updateUI() {
+            document.getElementById('coinDisplay').innerText = Math.floor(coins);
+            document.getElementById('incomeDisplay').innerText = incomePerSecond;
+            renderUpgrades();
+        }
+
+        // Отрендерить магазин
+        function renderUpgrades() {
+            const container = document.getElementById('upgradesList');
+            let html = '';
+
+            upgrades.forEach(upg => {
+                const price = getCurrentPrice(upg);
+                const canAfford = coins >= price;
+                const count = upgradeCounts[upg.id] || 0;
+
+                html += `
+                    <div class="upgrade-card ${canAfford ? '' : 'disabled'}" data-id="${upg.id}">
+                        <div class="upgrade-icon">${upg.icon}</div>
+                        <div class="upgrade-info">
+<div class="upgrade-name">${upg.name}</div>
+                            <div class="upgrade-desc">${upg.desc} (x${count})</div>
+                            <div class="upgrade-price">
+                                <span>🪙</span> ${price}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+
+            // Добавить обработчики клика
+            document.querySelectorAll('.upgrade-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const id = card.dataset.id;
+                    const upgrade = upgrades.find(u => u.id === id);
+                    if (upgrade) buyUpgrade(upgrade);
+                });
+            });
+        }
+
+        // Купить улучшение
+        function buyUpgrade(upgrade) {
+            const price = getCurrentPrice(upgrade);
+            if (coins < price) return;
+
+            coins -= price;
+            upgradeCounts[upgrade.id]++;
+
+            if (upgrade.type === 'click') {
+                clickPower += upgrade.power;
+            } else {
+                incomePerSecond += upgrade.power;
+            }
+
+            updateUI();
+        }
+
+        // Клик по Пепе
+        document.getElementById('clickableCharacter').addEventListener('click', () => {
+            coins += clickPower;
+            updateUI();
+        });
+
+        // Доход в секунду
+        setInterval(() => {
+            coins += incomePerSecond;
+            updateUI();
+        }, 1000);
+
+        // Старт
+        updateUI();
+    })();
+</script>
+</body>
+</html>
